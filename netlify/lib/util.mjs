@@ -94,6 +94,8 @@ export function publicMember(m) {
   return {
     id: m.id, name: m.name, email: m.email, group: m.group, createdAt: m.createdAt,
     garminConnected: Boolean(m.garmin && m.garmin.refreshToken),
-    garminConnectedAt: m.garmin ? m.garmin.connectedAt : null
+    garminConnectedAt: m.garmin ? m.garmin.connectedAt : null,
+    corosConnected: Boolean(m.coros && m.coros.accessToken),
+    watch: m.watch || "garmin"
   };
 }

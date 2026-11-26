@@ -33,14 +33,17 @@
 </div>
 <script>
 var copy = {
-  connected: ["You're in", "Your Garmin is connected. Each STRIDES session will show up on your Garmin Connect calendar and sync to your watch.", "On the day, open the workout on your watch and press start. See you at the track."],
-  pending: ["You're on the list", "We've saved your spot. Connecting Garmin isn't switched on yet, so we'll email you when it is.", "In the meantime, come out Wednesdays at 6:30 PM at Central Tech."],
-  cancelled: ["Garmin wasn't connected", "It looks like the Garmin step was cancelled. Your details are saved.", "Want to try again? Head back to the join page and go through it once more."],
-  expired: ["That link timed out", "The Garmin step took too long. Your details are saved.", "Head back to the join page and go through it once more."],
-  error: ["Something went wrong", "We couldn't finish connecting Garmin. Your details are saved.", "Try the join page again, or email strides.run@gmail.com and we'll sort it out."]
+  connected: ["You're in", "Your watch is connected. Each STRIDES session will show up on your watch app's calendar and sync to your watch.", "On the day, open the workout on your watch and press start. See you at the track."],
+  listed: ["You're in", "We've saved your spot. You'll see each session on the training calendar on our homepage.", "Come out Wednesdays at 6:30 PM at Central Tech."],
+  pending: ["You're on the list", "We've saved your spot. Garmin connections aren't switched on yet, so we'll email you when they are.", "In the meantime, come out Wednesdays at 6:30 PM at Central Tech."],
+  cancelled: ["Your watch wasn't connected", "It looks like the watch sign-in was cancelled. Your details are saved.", "Want to try again? Head back to the join page and go through it once more."],
+  expired: ["That link timed out", "The watch sign-in took too long. Your details are saved.", "Head back to the join page and go through it once more."],
+  error: ["Something went wrong", "We couldn't finish connecting your watch. Your details are saved.", "Try the join page again, or email strides.run@gmail.com and we'll sort it out."]
 };
 var s = new URLSearchParams(location.search).get("status");
 var c = copy[s] || copy.pending;
+var w = new URLSearchParams(location.search).get("watch");
+if (s === "connected" && (w === "coros" || w === "garmin")) c = [c[0], c[1].replace("Your watch is connected", "Your " + (w === "coros" ? "COROS" : "Garmin") + " is connected"), c[2]];
 document.getElementById("title").textContent = c[0];
 document.getElementById("msg").textContent = c[1];
 var next = document.getElementById("next");

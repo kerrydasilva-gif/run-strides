@@ -22,7 +22,7 @@ export default async (req) => {
     try { userId = await garminUserId(tokens.accessToken); } catch { /* not essential for sending workouts */ }
     member.garmin = { ...tokens, userId, connectedAt: new Date().toISOString() };
     await store.setJSON(member.id, member);
-    return redirect("/joined.html?status=connected");
+    return redirect("/joined.html?status=connected&watch=garmin");
   } catch (e) {
     console.error("Garmin connect failed:", e.message);
     return redirect("/joined.html?status=error");

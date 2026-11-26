@@ -391,11 +391,12 @@ function renderSummary() {
   $("title-out").textContent = state.name || "Untitled session";
 
   var inGroup = data.members;
-  var connected = inGroup.filter(function (x) { return x.garminConnected; }).length;
-  $("send").disabled = !data.garminReady || !connected;
-  $("send-note").textContent = !data.garminReady
-    ? "Sending turns on once Garmin approves STRIDES."
-    : connected + " of " + inGroup.length + " members have Garmin connected.";
+  var coros = inGroup.filter(function (x) { return x.corosConnected; }).length;
+  var garmin = inGroup.filter(function (x) { return x.garminConnected; }).length;
+  var reachable = inGroup.filter(function (x) { return x.corosConnected || (data.garminReady && x.garminConnected); }).length;
+  $("send").disabled = !reachable;
+  $("send-note").textContent = reachable + " of " + inGroup.length + " members will get it (" + coros + " COROS, " + garmin + " Garmin)." +
+    (data.garminReady ? "" : " Garmin sending turns on once Garmin approves STRIDES.");
   var last = (state.sends || [])[0];
   $("sendlog").textContent = last ? "Last sent " + new Date(last.at).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + ": " +
     last.sent.length + " delivered" + (last.failed.length ? ", failed for " + last.failed.join(", ") : "") +
@@ -413,8 +414,11 @@ function renderMembers() {
   data.members.forEach(function (m) {
     var row = document.createElement("div"); row.className = "member";
     var who = document.createElement("div"); who.className = "who"; who.textContent = m.name;
-    var pill = document.createElement("span"); pill.className = "pill " + (m.garminConnected ? "ok" : "no"); pill.textContent = m.garminConnected ? "Garmin" : "No Garmin";
-    who.appendChild(pill);
+    var tags = [];
+    if (m.corosConnected) tags.push(["ok", "COROS"]);
+    if (m.garminConnected) tags.push(["ok", "Garmin"]);
+    if (!tags.length) tags.push(["no", m.watch === "none" ? "No watch" : "Not connected"]);
+    tags.forEach(function (t) { var pill = document.createElement("span"); pill.className = "pill " + t[0]; pill.textContent = t[1]; who.appendChild(pill); });
     var sub = document.createElement("div"); sub.className = "sub";
     sub.textContent = m.email + " · joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
     var del = iconBtn("✕", "Remove " + m.name, function () {

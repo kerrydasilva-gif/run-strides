@@ -6,7 +6,7 @@ export default async (req) => {
   const [m, s] = await Promise.all([listAll(members()), listAll(sessions())]);
   m.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   s.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  return json({ members: m.map(publicMember), sessions: s, groups: GROUPS, garminReady: garminReady() });
+  return json({ members: m.map(publicMember), sessions: s, groups: GROUPS, garminReady: garminReady(), corosReady: true });
 };
 
 export const config = { path: "/api/coach/data" };
