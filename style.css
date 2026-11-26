@@ -49,8 +49,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--lavender); outl
 
 /* Hero */
 .hero { padding: 48px 0 56px; }
-.hero h1 { margin: 0 0 28px; line-height: 0; }
-.hero h1 img { width: 100%; max-width: 560px; height: auto; }
+.hero h1 {
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
+  font-size: clamp(44px, 8.5vw, 96px); line-height: 0.95; letter-spacing: 0.01em;
+  margin: 0 0 28px; text-wrap: balance;
+}
+.hero h1 span { background: linear-gradient(transparent 62%, var(--lavender) 62%); padding: 0 0.08em; }
 .hero p { font-size: 19px; max-width: 34em; margin: 0 0 28px; color: var(--ink-soft); }
 
 .session {
