@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>STRIDES Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Same world as runstrides.ca: paper, ink, one signal-orange accent.
+   Layout: builder on the left, a watch on the right showing exactly what the runner sees. */
+:root {
+  --paper: #f4f3ef;
+  --card: #ffffff;
+  --ink: #111111;
+  --ink-soft: #5a5a56;
+  --line: #d6d4cc;
+  --accent: #ff4f1a;
+  --watch: #0d0d0d;
+  --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 0; border-bottom: 2px solid var(--ink); }
+.mark { font-family: var(--display); font-size: 28px; letter-spacing: 0.06em; }
+.top span { font-size: 14px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; margin-top: 32px; align-items: start; }
+.side { position: sticky; top: 20px; display: grid; gap: 20px; }
+
+h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(36px, 6vw, 56px); line-height: 1; margin: 0 0 20px; }
+.meta { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+.meta label, .field { display: grid; gap: 4px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+input, select { border: 2px solid var(--ink); background: var(--card); padding: 8px 10px; border-radius: 0; font-size: 15px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); min-width: 0; }
+.meta .wide { grid-column: 1 / -1; }
+
+.steps { display: grid; gap: 10px; }
+.step { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ink); padding: 12px; display: grid; grid-template-columns: 120px 120px 110px minmax(0,1fr) auto; gap: 10px; align-items: end; }
+.step[data-type="interval"] { border-left-color: var(--accent); }
+.step[data-type="recovery"], .step[data-type="rest"] { border-left-color: var(--line); }
+.step .field input, .step .field select { width: 100%; }
+.tools { display: flex; gap: 4px; }
+.icon { border: 1px solid var(--line); background: var(--paper); width: 34px; height: 38px; cursor: pointer; font-weight: 700; }
+.icon:hover { border-color: var(--ink); }
+.repeat { border: 2px solid var(--ink); background: #fbfaf7; padding: 12px; display: grid; gap: 10px; }
+.repeat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.repeat-head .count { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 22px; text-transform: uppercase; }
+.repeat-head input { width: 70px; font-family: var(--body); }
+.repeat .step { grid-template-columns: 110px 110px 100px minmax(0,1fr) auto; }
+
+.adders { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.btn { border: 2px solid var(--ink); background: var(--card); padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--ink); border-color: var(--ink); }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; background: var(--card); color: var(--ink); }
+
+/* Watch */
+.watch-card { background: var(--card); border: 1px solid var(--line); padding: 20px; display: grid; gap: 14px; justify-items: center; }
+.watch-card h2, .panel h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin: 0; justify-self: start; }
+.watch { width: 240px; height: 240px; border-radius: 50%; background: var(--watch); border: 10px solid #2b2b2b; box-shadow: 0 0 0 3px #555, 0 10px 24px rgba(0,0,0,0.25); color: #fff; display: grid; place-items: center; text-align: center; padding: 26px; }
+.watch .w-count { font-family: var(--mono); font-size: 12px; color: #9a9a9a; letter-spacing: 0.06em; }
+.watch .w-big { font-family: var(--mono); font-weight: 700; font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.watch .w-name { font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.25; }
+.watch .w-name.calm { color: #7fd1ff; }
+.watch .w-next { font-size: 11px; color: #9a9a9a; margin-top: 4px; }
+.watch-nav { display: flex; gap: 10px; align-items: center; }
+.watch-nav span { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); min-width: 64px; text-align: center; }
+
+.panel { background: var(--card); border: 1px solid var(--line); padding: 20px; display: grid; gap: 12px; }
+.summary { font-size: 15px; white-space: pre-wrap; margin: 0; }
+.totals { font-size: 14px; color: var(--ink-soft); }
+.note { font-size: 13px; color: var(--ink-soft); margin: 0; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { position: static; order: -1; }
+  .step, .repeat .step { grid-template-columns: 1fr 1fr; }
+  .step .tools { grid-column: 1 / -1; justify-content: flex-end; }
+  .meta { grid-template-columns: 1fr 1fr; }
+  .meta label:first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.login { max-width: 360px; margin: 64px auto; display: grid; gap: 14px; }
+.login h1 { margin-bottom: 4px; }
+.err { color: #b3261e; font-weight: 600; min-height: 1.4em; margin: 0; font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 24px; }
+.bar .field { min-width: 220px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; align-items: center; }
+.status { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.notes-field { grid-column: 1 / -1; }
+.member { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.member:first-child { border-top: 0; }
+.member .who { font-weight: 700; }
+.member .sub { color: var(--ink-soft); font-size: 13px; grid-column: 1; }
+.member .icon { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 6px; border: 1px solid currentColor; margin-left: 6px; }
+.pill.ok { color: #1f7a3a; }
+.pill.no { color: #8a6d00; }
+.sendlog { font-size: 13px; color: var(--ink-soft); margin: 0; white-space: pre-wrap; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="index.html" style="text-decoration:none;color:inherit">STRIDES</a>
+    <span>Coach</span>
+  </header>
+
+  <section class="login" id="login" hidden>
+    <h1>Coach login</h1>
+    <label class="field" for="pw">Password<input id="pw" type="password" autocomplete="current-password"></label>
+    <p class="err" id="login-err" role="alert"></p>
+    <button class="btn primary" type="button" id="login-go">Log in</button>
+  </section>
+
+  <div id="app" hidden>
+    <div class="bar">
+      <label class="field" for="pick">Session
+        <select id="pick"></select>
+      </label>
+      <button class="btn" type="button" id="new">+ New session</button>
+      <button class="btn" type="button" id="logout" style="margin-left:auto">Log out</button>
+    </div>
+
+    <div class="layout">
+      <main>
+        <h1 id="title-out">Session</h1>
+        <div class="meta">
+          <label for="m-name">Session name<input id="m-name" type="text" maxlength="60"></label>
+          <label for="m-date">Date<input id="m-date" type="date"></label>
+          <label for="m-time">Start<input id="m-time" type="time"></label>
+          <label for="m-loc">Location<input id="m-loc" type="text" maxlength="80"></label>
+          <label for="m-group">Group<select id="m-group"></select></label>
+          <label class="notes-field" for="m-notes">Notes for the watch<input id="m-notes" type="text" maxlength="300" placeholder="e.g. Relaxed form, full cadence control."></label>
+        </div>
+
+        <div class="steps" id="steps"></div>
+        <div class="adders">
+          <button class="btn" type="button" data-add="warmup">+ Warm-up</button>
+          <button class="btn" type="button" data-add="interval">+ Rep</button>
+          <button class="btn" type="button" data-add="recovery">+ Recovery</button>
+          <button class="btn" type="button" data-add="repeat">+ Repeat block</button>
+          <button class="btn" type="button" data-add="cooldown">+ Cool-down</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" type="button" id="save">Save session</button>
+          <button class="btn" type="button" id="del">Delete</button>
+          <span class="status" id="save-status" role="status"></span>
+        </div>
+      </main>
+
+      <aside class="side">
+        <section class="watch-card" aria-label="Watch preview">
+          <h2>On the watch</h2>
+          <div class="watch" aria-live="polite">
+            <div>
+              <div class="w-count" id="w-count"></div>
+              <div class="w-big" id="w-big"></div>
+              <div class="w-name" id="w-name"></div>
+              <div class="w-next" id="w-next"></div>
+            </div>
+          </div>
+          <div class="watch-nav">
+            <button class="btn small" type="button" id="w-prev" aria-label="Previous step">‹ Back</button>
+            <span id="w-pos"></span>
+            <button class="btn small" type="button" id="w-nextbtn" aria-label="Next step">Next ›</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Send">
+          <h2>Send</h2>
+          <p class="summary" id="summary"></p>
+          <div class="totals" id="totals"></div>
+          <button class="btn primary" type="button" id="send">Send to Garmin</button>
+          <p class="note" id="send-note"></p>
+          <p class="sendlog" id="sendlog"></p>
+        </section>
+
+        <section class="panel" aria-label="Members">
+          <h2 id="members-h">Members</h2>
+          <div id="members"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+<script>
+var EFFORTS = [
+  ["Easy", "3–4"], ["Steady", "5–6"], ["Half marathon", "6–7"], ["Threshold", "7"],
+  ["10K", "7–8"], ["5K", "8"], ["3K", "9"], ["Mile", "9–10"]
+];
+var RECOVERIES = ["Jog", "Float", "Walk"];
+var TYPES = { warmup: "Warm-up", interval: "Rep", stride: "Stride", recovery: "Recovery", rest: "Rest", cooldown: "Cool-down" };
+var $ = function (id) { return document.getElementById(id); };
+
+var data = { members: [], sessions: [], groups: ["Wednesday Track"], garminReady: false };
+var state = null, watchIndex = 0, dirty = false;
+
+function rpeOf(e) { for (var i = 0; i < EFFORTS.length; i++) if (EFFORTS[i][0] === e) return EFFORTS[i][1]; return ""; }
+var uid = 0; function id() { return "s" + Date.now().toString(36) + (++uid); }
+function step(type, mode, value, effort) {
+  return { id: id(), kind: "step", type: type, mode: mode, value: value, effort: effort || (type === "recovery" ? "Jog" : "Easy") };
+}
+function nextWednesday() {
+  var d = new Date(); d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7 || 7));
+  return d.toISOString().slice(0, 10);
+}
+function blankSession() {
+  return {
+    id: "", name: "New session", date: nextWednesday(), time: "18:30", loc: "Central Tech track",
+    group: data.groups[0], notes: "", sends: [],
+    items: [
+      step("warmup", "distance", 1200, "Easy"),
+      { id: id(), kind: "repeat", count: 2, steps: [step("stride", "distance", 60), step("rest", "time", 20)] },
+      { id: id(), kind: "repeat", count: 6, steps: [step("interval", "distance", 800, "5K"), step("recovery", "distance", 400, "Jog")] },
+      step("cooldown", "distance", 1200, "Easy")
+    ]
+  };
+}
+
+/* ---------- server ---------- */
+async function api(path, opts) {
+  var res = await fetch(path, Object.assign({ headers: { "content-type": "application/json" } }, opts || {}));
+  var body = await res.json().catch(function () { return {}; });
+  if (res.status === 401 && path !== "/api/coach/login") { showLogin(); throw new Error(body.error || "Please log in again."); }
+  if (!res.ok) throw new Error(body.error || "Something went wrong.");
+  return body;
+}
+async function load(selectId) {
+  data = await api("/api/coach/data");
+  $("login").hidden = true; $("app").hidden = false;
+  var g = $("m-group"); g.textContent = "";
+  data.groups.forEach(function (x) { g.appendChild(opt(x, x, false)); });
+  var pick = selectId ? data.sessions.find(function (s) { return s.id === selectId; }) : data.sessions[0];
+  openSession(pick ? JSON.parse(JSON.stringify(pick)) : blankSession());
+  renderMembers();
+}
+function showLogin() { $("app").hidden = true; $("login").hidden = false; $("pw").focus(); }
+
+/* ---------- formatting ---------- */
+function fmtDist(m) { m = Number(m) || 0; return m >= 1000 ? (Math.round(m / 100) / 10) + " km" : m + "m"; }
+function fmtTime(s) { s = Number(s) || 0; return s < 60 ? s + " sec" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function amount(st) {
+  if (st.mode === "time") return fmtTime(st.value);
+  if (st.mode === "lap") return st.type === "stride" ? fmtDist(st.value) : "Until lap";
+  return fmtDist(st.value);
+}
+function cue(st) {
+  if (st.type === "stride") return "Stride · quick, relaxed";
+  if (st.type === "rest") return "Rest";
+  if (st.type === "recovery") return st.effort + " recovery";
+  var name = st.effort + " effort";
+  if (st.type === "warmup") name = "Warm-up · " + name;
+  if (st.type === "cooldown") name = "Cool-down · " + name;
+  return name + " · RPE " + rpeOf(st.effort);
+}
+function line(st) {
+  if (st.type === "rest") return "rest " + amount(st);
+  if (st.type === "recovery") return amount(st) + " " + st.effort.toLowerCase();
+  if (st.type === "stride") return "Stride " + fmtDist(st.value) + (st.mode === "lap" ? " (press lap)" : "");
+  var label = st.type === "warmup" ? "Warm-up: " : st.type === "cooldown" ? "Cool-down: " : "";
+  return label + amount(st) + " · " + st.effort + " effort (RPE " + rpeOf(st.effort) + ")";
+}
+function flatten() {
+  var out = [];
+  state.items.forEach(function (it) {
+    if (it.kind === "repeat") { for (var r = 1; r <= it.count; r++) it.steps.forEach(function (st) { out.push({ st: st, rep: r, of: it.count }); }); }
+    else out.push({ st: it });
+  });
+  return out;
+}
+
+/* ---------- builder ---------- */
+function opt(value, label, sel) { var o = document.createElement("option"); o.value = value; o.textContent = label; if (sel) o.selected = true; return o; }
+function field(labelText, control) { var l = document.createElement("label"); l.className = "field"; l.textContent = labelText; l.appendChild(control); return l; }
+function iconBtn(text, label, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "icon"; b.textContent = text; b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b; }
+
+function stepRow(st, list) {
+  var row = document.createElement("div"); row.className = "step"; row.dataset.type = st.type;
+  var type = document.createElement("select");
+  Object.keys(TYPES).forEach(function (k) { type.appendChild(opt(k, TYPES[k], k === st.type)); });
+  type.addEventListener("change", function () {
+    st.type = type.value;
+    if (st.type === "recovery" && RECOVERIES.indexOf(st.effort) < 0) st.effort = "Jog";
+    if (st.type !== "recovery" && !rpeOf(st.effort)) st.effort = st.type === "interval" ? "5K" : "Easy";
+    if (st.type === "stride") { st.mode = "distance"; st.value = st.value || 60; }
+    changed(true);
+  });
+  row.appendChild(field("Step", type));
+
+  var mode = document.createElement("select");
+  [["distance", "Distance"], ["time", "Time"], ["lap", "Lap button"]].forEach(function (m) { mode.appendChild(opt(m[0], m[1], m[0] === st.mode)); });
+  mode.addEventListener("change", function () { st.mode = mode.value; if (st.mode === "time" && st.value > 600) st.value = 60; changed(true); });
+  row.appendChild(field("Ends by", mode));
+
+  var val = document.createElement("input"); val.type = "number"; val.min = "0"; val.inputMode = "numeric";
+  val.value = st.value; val.disabled = st.mode === "lap" && st.type !== "stride";
+  val.addEventListener("input", function () { st.value = Math.max(0, Number(val.value) || 0); changed(false); });
+  row.appendChild(field(st.mode === "time" ? "Seconds" : "Metres", val));
+
+  if (st.type === "rest" || st.type === "stride") {
+    var none = document.createElement("div"); none.className = "field"; none.textContent = st.type === "rest" ? "Standing rest" : "Quick, relaxed";
+    row.appendChild(none);
+  } else {
+    var eff = document.createElement("select");
+    if (st.type === "recovery") RECOVERIES.forEach(function (r) { eff.appendChild(opt(r, r, r === st.effort)); });
+    else EFFORTS.forEach(function (e) { eff.appendChild(opt(e[0], e[0] + " · RPE " + e[1], e[0] === st.effort)); });
+    eff.addEventListener("change", function () { st.effort = eff.value; changed(false); });
+    row.appendChild(field(st.type === "recovery" ? "Recovery" : "Effort", eff));
+  }
+
+  var tools = document.createElement("div"); tools.className = "tools";
+  tools.appendChild(iconBtn("↑", "Move up", function () { move(list, st, -1); }));
+  tools.appendChild(iconBtn("↓", "Move down", function () { move(list, st, 1); }));
+  tools.appendChild(iconBtn("✕", "Remove step", function () { list.splice(list.indexOf(st), 1); changed(true); }));
+  row.appendChild(tools);
+  return row;
+}
+function move(list, item, dir) {
+  var i = list.indexOf(item), j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  list.splice(i, 1); list.splice(j, 0, item); changed(true);
+}
+function renderBuilder() {
+  var wrap = $("steps"); wrap.textContent = "";
+  state.items.forEach(function (it) {
+    if (it.kind !== "repeat") { wrap.appendChild(stepRow(it, state.items)); return; }
+    var box = document.createElement("div"); box.className = "repeat";
+    var head = document.createElement("div"); head.className = "repeat-head";
+    var count = document.createElement("label"); count.className = "count"; count.textContent = "Repeat ×";
+    var n = document.createElement("input"); n.type = "number"; n.min = "1"; n.value = it.count; n.setAttribute("aria-label", "Number of repeats");
+    n.addEventListener("input", function () { it.count = Math.max(1, Math.min(50, Number(n.value) || 1)); changed(false); });
+    count.appendChild(n); head.appendChild(count);
+    var ht = document.createElement("div"); ht.className = "tools";
+    var add = document.createElement("button"); add.type = "button"; add.className = "btn small"; add.textContent = "+ Step";
+    add.addEventListener("click", function () { it.steps.push(step("recovery", "distance", 200, "Jog")); changed(true); });
+    ht.appendChild(add);
+    ht.appendChild(iconBtn("↑", "Move block up", function () { move(state.items, it, -1); }));
+    ht.appendChild(iconBtn("↓", "Move block down", function () { move(state.items, it, 1); }));
+    ht.appendChild(iconBtn("✕", "Remove repeat block", function () { state.items.splice(state.items.indexOf(it), 1); changed(true); }));
+    head.appendChild(ht); box.appendChild(head);
+    it.steps.forEach(function (st) { box.appendChild(stepRow(st, it.steps)); });
+    wrap.appendChild(box);
+  });
+}
+
+/* ---------- preview, summary, members ---------- */
+function renderPreview() {
+  var flat = flatten();
+  if (!flat.length) { ["w-count", "w-name", "w-next", "w-pos"].forEach(function (k) { $(k).textContent = ""; }); $("w-big").textContent = "No steps"; return; }
+  watchIndex = Math.max(0, Math.min(watchIndex, flat.length - 1));
+  var cur = flat[watchIndex], nx = flat[watchIndex + 1];
+  $("w-count").textContent = cur.rep ? "REP " + cur.rep + "/" + cur.of : TYPES[cur.st.type].toUpperCase();
+  $("w-big").textContent = amount(cur.st);
+  $("w-name").textContent = cue(cur.st);
+  $("w-name").className = "w-name" + (cur.st.type === "interval" ? "" : " calm");
+  $("w-next").textContent = nx ? "Next: " + amount(nx.st) + " " + (nx.st.type === "interval" ? nx.st.effort + " effort" : TYPES[nx.st.type].toLowerCase()) : "Last step";
+  $("w-pos").textContent = (watchIndex + 1) + " / " + flat.length;
+  $("w-prev").disabled = watchIndex === 0;
+  $("w-nextbtn").disabled = watchIndex === flat.length - 1;
+}
+function whenText() {
+  var parts = [];
+  if (state.date) parts.push(new Date(state.date + "T12:00:00").toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" }));
+  if (state.time) { var t = state.time.split(":"), h = Number(t[0]); parts.push(((h + 11) % 12 + 1) + ":" + t[1] + (h < 12 ? " AM" : " PM")); }
+  if (state.loc) parts.push(state.loc);
+  return parts.join(" · ");
+}
+function renderSummary() {
+  var lines = [whenText(), ""];
+  state.items.forEach(function (it) { lines.push(it.kind === "repeat" ? it.count + " × " + it.steps.map(line).join(", ") : line(it)); });
+  $("summary").textContent = lines.join("\n");
+  var m = 0, extra = false, flat = flatten();
+  flat.forEach(function (f) { if (f.st.mode === "distance" || f.st.type === "stride") m += Number(f.st.value) || 0; else extra = true; });
+  $("totals").textContent = "Total ≈ " + fmtDist(m) + (extra ? " plus timed and lap steps" : "") + " · " + flat.length + " steps on the watch";
+  $("title-out").textContent = state.name || "Untitled session";
+
+  var inGroup = data.members.filter(function (x) { return x.group === state.group; });
+  var connected = inGroup.filter(function (x) { return x.garminConnected; }).length;
+  $("send").disabled = !data.garminReady || !connected;
+  $("send-note").textContent = !data.garminReady
+    ? "Sending turns on once Garmin approves STRIDES."
+    : connected + " of " + inGroup.length + " " + state.group + " members have Garmin connected.";
+  var last = (state.sends || [])[0];
+  $("sendlog").textContent = last ? "Last sent " + new Date(last.at).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + ": " +
+    last.sent.length + " delivered" + (last.failed.length ? ", failed for " + last.failed.join(", ") : "") +
+    (last.notConnected.length ? ", not connected: " + last.notConnected.join(", ") : "") : "";
+}
+function renderPicker() {
+  var p = $("pick"); p.textContent = "";
+  if (!state.id) p.appendChild(opt("", "New session (not saved)", true));
+  data.sessions.forEach(function (s) { p.appendChild(opt(s.id, (s.date || "No date") + " · " + s.name, s.id === state.id)); });
+}
+function renderMembers() {
+  var box = $("members"); box.textContent = "";
+  $("members-h").textContent = "Members (" + data.members.length + ")";
+  if (!data.members.length) { var p = document.createElement("p"); p.className = "note"; p.textContent = "No one has joined yet. Share runstrides.ca/join.html"; box.appendChild(p); return; }
+  data.members.forEach(function (m) {
+    var row = document.createElement("div"); row.className = "member";
+    var who = document.createElement("div"); who.className = "who"; who.textContent = m.name;
+    var pill = document.createElement("span"); pill.className = "pill " + (m.garminConnected ? "ok" : "no"); pill.textContent = m.garminConnected ? "Garmin" : "No Garmin";
+    who.appendChild(pill);
+    var sub = document.createElement("div"); sub.className = "sub";
+    sub.textContent = m.email + " · " + m.group + " · joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    var del = iconBtn("✕", "Remove " + m.name, function () {
+      if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Sure?"; del.style.width = "auto"; return; }
+      api("/api/coach/member?id=" + encodeURIComponent(m.id), { method: "DELETE" }).then(function () { return load(state.id); })
+        .catch(function (e) { $("save-status").textContent = e.message; });
+    });
+    row.appendChild(who); row.appendChild(del); row.appendChild(sub);
+    box.appendChild(row);
+  });
+}
+
+function openSession(s) {
+  state = s; watchIndex = 0; dirty = false;
+  [["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-group", "group"], ["m-notes", "notes"]].forEach(function (p) { $(p[0]).value = state[p[1]] || ""; });
+  $("save-status").textContent = state.id ? "Saved" : "Not saved yet";
+  renderPicker(); renderBuilder(); renderPreview(); renderSummary();
+}
+function changed(rebuild) {
+  dirty = true; $("save-status").textContent = "Unsaved changes";
+  if (rebuild) renderBuilder();
+  renderPreview(); renderSummary();
+}
+async function save() {
+  $("save-status").textContent = "Saving…";
+  var out = await api("/api/coach/session", { method: "POST", body: JSON.stringify(state) });
+  var keep = state.sends; state.id = out.session.id; state.sends = out.session.sends || keep;
+  var i = data.sessions.findIndex(function (s) { return s.id === state.id; });
+  if (i >= 0) data.sessions[i] = JSON.parse(JSON.stringify(state)); else data.sessions.unshift(JSON.parse(JSON.stringify(state)));
+  dirty = false; $("save-status").textContent = "Saved"; renderPicker();
+}
+
+/* ---------- wiring ---------- */
+[["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-group", "group"], ["m-notes", "notes"]].forEach(function (p) {
+  $(p[0]).addEventListener("input", function () { state[p[1]] = $(p[0]).value; changed(false); });
+});
+document.querySelectorAll("[data-add]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var k = b.dataset.add;
+    if (k === "repeat") state.items.push({ id: id(), kind: "repeat", count: 4, steps: [step("interval", "distance", 400, "5K"), step("recovery", "distance", 200, "Jog")] });
+    else if (k === "interval") state.items.push(step("interval", "distance", 400, "5K"));
+    else if (k === "recovery") state.items.push(step("recovery", "distance", 200, "Jog"));
+    else state.items.push(step(k, "distance", 1200, "Easy"));
+    changed(true);
+  });
+});
+$("w-prev").addEventListener("click", function () { watchIndex--; renderPreview(); });
+$("w-nextbtn").addEventListener("click", function () { watchIndex++; renderPreview(); });
+$("pick").addEventListener("change", function () {
+  var s = data.sessions.find(function (x) { return x.id === $("pick").value; });
+  if (s) openSession(JSON.parse(JSON.stringify(s)));
+});
+$("new").addEventListener("click", function () { openSession(blankSession()); });
+$("save").addEventListener("click", function () { save().catch(function (e) { $("save-status").textContent = e.message; }); });
+$("del").addEventListener("click", function () {
+  var b = $("del");
+  if (!state.id) { openSession(data.sessions[0] ? JSON.parse(JSON.stringify(data.sessions[0])) : blankSession()); return; }
+  if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; setTimeout(function () { b.dataset.armed = ""; b.textContent = "Delete"; }, 4000); return; }
+  b.dataset.armed = ""; b.textContent = "Delete";
+  api("/api/coach/session?id=" + encodeURIComponent(state.id), { method: "DELETE" }).then(function () { return load(); })
+    .catch(function (e) { $("save-status").textContent = e.message; });
+});
+$("send").addEventListener("click", async function () {
+  var b = $("send"); b.disabled = true; b.textContent = "Sending…";
+  try {
+    if (dirty || !state.id) await save();
+    var out = await api("/api/coach/send", { method: "POST", body: JSON.stringify({ id: state.id }) });
+    state.sends = [out.result].concat(state.sends || []);
+    var i = data.sessions.findIndex(function (s) { return s.id === state.id; });
+    if (i >= 0) data.sessions[i].sends = state.sends;
+    renderSummary();
+  } catch (e) { $("sendlog").textContent = e.message; }
+  b.textContent = "Send to Garmin"; renderSummary();
+});
+async function login() {
+  $("login-err").textContent = "";
+  try {
+    await api("/api/coach/login", { method: "POST", body: JSON.stringify({ password: $("pw").value }) });
+    $("pw").value = ""; await load();
+  } catch (e) { $("login-err").textContent = e.message; }
+}
+$("login-go").addEventListener("click", login);
+$("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+$("logout").addEventListener("click", function () { api("/api/coach/login", { method: "DELETE" }).finally(showLogin); });
+window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+load().catch(function () { showLogin(); });
+</script>
+</body>
+</html>

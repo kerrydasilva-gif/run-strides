@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join STRIDES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .form { display: grid; gap: 18px; max-width: 30em; margin-top: 8px; }
+  .form label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form input[type=text], .form input[type=email], .form select {
+    font: inherit; font-size: 17px; padding: 12px; border: 2px solid var(--ink); background: #fff; border-radius: 0; color: var(--ink);
+  }
+  .form input:focus-visible, .form select:focus-visible, .form button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; font-size: 15px !important; }
+  .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+  .go { font: inherit; font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; padding: 14px 18px; background: var(--accent); color: #fff; border: 2px solid var(--accent); cursor: pointer; }
+  .go:hover { background: var(--ink); border-color: var(--ink); }
+  .go:disabled { opacity: 0.6; cursor: wait; }
+  .err { color: #b3261e; font-weight: 600; min-height: 1.5em; margin: 0; }
+  .trap { position: absolute; left: -9999px; }
+  .how { margin-top: 40px; color: var(--ink-soft); font-size: 15px; max-width: 34em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="index.html">STRIDES</a>
+    <nav aria-label="Main">
+      <a href="index.html#train">Train with us</a>
+      <a href="index.html#watch">On your watch</a>
+      <a href="pace.html">Pace calculator</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+
+  <main class="policy">
+    <h1>Join STRIDES</h1>
+    <p class="meta">Make your account, then connect Garmin. Every session lands on your watch before you show up.</p>
+
+    <form class="form" id="join" novalidate>
+      <label for="name">Name<input id="name" type="text" autocomplete="name" required></label>
+      <label for="email">Email<input id="email" type="email" autocomplete="email" required></label>
+      <label for="group">Group
+        <select id="group"><option>Wednesday Track</option></select>
+      </label>
+      <label class="trap" aria-hidden="true">Website<input id="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <label class="check" for="agree"><input id="agree" type="checkbox"><span>I've read the <a href="privacy.html">privacy policy</a> and I'm OK with STRIDES sending workouts to my Garmin account.</span></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" type="submit" id="go">Join and connect Garmin</button>
+    </form>
+
+    <p class="how">Next you'll go to Garmin's own login page to approve STRIDES. We never see your Garmin password, and we only send workouts. We don't read your activity or health data.</p>
+  </main>
+
+  <footer>
+    <span>© 2026 STRIDES · Toronto, Ontario</span>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</div>
+<script>
+document.getElementById("join").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var err = document.getElementById("err"), go = document.getElementById("go");
+  err.textContent = ""; go.disabled = true; go.textContent = "One sec…";
+  try {
+    var res = await fetch("/api/join", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        group: document.getElementById("group").value,
+        agree: document.getElementById("agree").checked,
+        website: document.getElementById("website").value
+      })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok || !data.redirect) throw new Error(data.error || "Something went wrong. Please try again.");
+    window.location.href = data.redirect;
+  } catch (x) {
+    err.textContent = x.message; go.disabled = false; go.textContent = "Join and connect Garmin";
+  }
+});
+</script>
+</body>
+</html>

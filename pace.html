@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRIDES Pace Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .calc { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin: 24px 0 32px; }
+  .calc label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .calc select, .calc input {
+    font: inherit; font-size: 18px; padding: 10px 12px;
+    border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 0;
+  }
+  .calc input { width: 140px; font-variant-numeric: tabular-nums; }
+  .calc select:focus-visible, .calc input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .err { color: #b3261e; font-weight: 600; min-height: 1.6em; margin: -16px 0 16px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--ink); }
+  td.effort strong { display: block; }
+  td.effort span { color: var(--ink-soft); font-size: 15px; }
+  td.num { font-weight: 700; white-space: nowrap; }
+  .rpe { display: inline-block; border: 2px solid var(--ink); padding: 0 8px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .note { color: var(--ink-soft); font-size: 15px; margin-top: 20px; max-width: 40em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="index.html">STRIDES</a>
+    <nav aria-label="Main">
+      <a href="index.html#train">Train with us</a>
+      <a href="index.html#watch">On your watch</a>
+      <a href="pace.html" aria-current="page">Pace calculator</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+
+  <main class="policy">
+    <h1>Pace calculator</h1>
+    <p class="meta">Every STRIDES session runs on effort. If you want numbers to go with it, put in a recent race and we'll match each effort to a pace.</p>
+
+    <form class="calc" id="calc" novalidate>
+      <label for="dist">Recent race
+        <select id="dist">
+          <option value="1500">1500m</option>
+          <option value="5000" selected>5K</option>
+          <option value="10000">10K</option>
+          <option value="21097.5">Half marathon</option>
+          <option value="42195">Marathon</option>
+        </select>
+      </label>
+      <label for="time">Finish time
+        <input id="time" type="text" inputmode="numeric" value="25:00" placeholder="mm:ss or h:mm:ss" autocomplete="off">
+      </label>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Effort</th><th>RPE</th><th>Per km</th><th>Per 400m</th></tr>
+        </thead>
+        <tbody id="out"></tbody>
+      </table>
+    </div>
+
+    <p class="note">Paces are a guide, not a target to chase. Heat, wind, hills and a bad night's sleep all change what an effort feels like. When the pace and the effort disagree, run the effort.</p>
+    <p class="note">Nothing you enter here is saved or sent anywhere. It all stays in your browser.</p>
+  </main>
+
+  <footer>
+    <span>© 2026 STRIDES · Toronto, Ontario</span>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</div>
+
+<script>
+// Riegel race-equivalent model: T2 = T1 * (D2 / D1) ^ 1.06
+var EFFORTS = [
+  { name: "Easy", cue: "Conversational. Recovery runs and warm-ups.", rpe: "3–4", range: [1.20, 1.30], from: 42195 },
+  { name: "Steady", cue: "Marathon effort. Comfortable but focused.", rpe: "5–6", dist: 42195 },
+  { name: "Half marathon", cue: "Controlled. You could talk in short phrases.", rpe: "6–7", dist: 21097.5 },
+  { name: "Threshold", cue: "Comfortably hard. About an hour of racing.", rpe: "7", dist: 15000 },
+  { name: "10K", cue: "Hard and steady. Breathing is heavy but even.", rpe: "7–8", dist: 10000 },
+  { name: "5K", cue: "Strong and sustained.", rpe: "8", dist: 5000 },
+  { name: "3K", cue: "Very hard. Short reps only.", rpe: "9", dist: 3000 },
+  { name: "Mile", cue: "Close to all-out. Fast, relaxed form.", rpe: "9–10", dist: 1609.34 }
+];
+
+function parseTime(s) {
+  var parts = String(s).trim().split(":");
+  if (parts.length < 2 || parts.length > 3) return null;
+  var n = parts.map(Number);
+  if (n.some(function (x) { return !isFinite(x) || x < 0; })) return null;
+  var sec = parts.length === 3 ? n[0] * 3600 + n[1] * 60 + n[2] : n[0] * 60 + n[1];
+  return sec > 0 ? sec : null;
+}
+
+function fmt(sec) {
+  sec = Math.round(sec);
+  var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  var ss = (s < 10 ? "0" : "") + s;
+  return h ? h + ":" + (m < 10 ? "0" : "") + m + ":" + ss : m + ":" + ss;
+}
+
+function paces(raceDist, raceSec) {
+  return EFFORTS.map(function (e) {
+    var d = e.dist || e.from;
+    var perKm = raceSec * Math.pow(d / raceDist, 1.06) / d * 1000;
+    if (e.range) {
+      return { e: e, km: fmt(perKm * e.range[0]) + "–" + fmt(perKm * e.range[1]), lap: "—" };
+    }
+    return { e: e, km: fmt(perKm), lap: fmt(perKm * 0.4) };
+  });
+}
+
+function render() {
+  var dist = Number(document.getElementById("dist").value);
+  var sec = parseTime(document.getElementById("time").value);
+  var err = document.getElementById("err");
+  var out = document.getElementById("out");
+  if (!sec) { err.textContent = "Enter your time as mm:ss or h:mm:ss, like 25:00 or 1:52:30."; return; }
+  err.textContent = "";
+  out.textContent = "";
+  paces(dist, sec).forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = '<td class="effort"><strong></strong><span></span></td><td><span class="rpe"></span></td><td class="num"></td><td class="num"></td>';
+    tr.querySelector("strong").textContent = r.e.name;
+    tr.querySelector(".effort span").textContent = r.e.cue;
+    tr.querySelector(".rpe").textContent = r.e.rpe;
+    var nums = tr.querySelectorAll(".num");
+    nums[0].textContent = r.km;
+    nums[1].textContent = r.lap;
+    out.appendChild(tr);
+  });
+}
+
+document.getElementById("calc").addEventListener("submit", function (e) { e.preventDefault(); render(); });
+document.getElementById("dist").addEventListener("change", render);
+document.getElementById("time").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

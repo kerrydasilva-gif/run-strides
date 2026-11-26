@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to STRIDES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="index.html">STRIDES</a>
+    <nav aria-label="Main">
+      <a href="index.html#train">Train with us</a>
+      <a href="pace.html">Pace calculator</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+  <main class="policy">
+    <h1 id="title">You're in</h1>
+    <p id="msg" style="max-width:34em;font-size:19px"></p>
+    <p id="next" style="max-width:34em;color:var(--ink-soft)"></p>
+  </main>
+  <footer>
+    <span>© 2026 STRIDES · Toronto, Ontario</span>
+    <a href="privacy.html">Privacy policy</a>
+  </footer>
+</div>
+<script>
+var copy = {
+  connected: ["You're in", "Your Garmin is connected. Each STRIDES session will show up on your Garmin Connect calendar and sync to your watch.", "On the day, open the workout on your watch and press start. See you at the track."],
+  pending: ["You're on the list", "We've saved your spot. Connecting Garmin isn't switched on yet, so we'll email you when it is.", "In the meantime, come out Wednesdays at 6:30 PM at Central Tech."],
+  cancelled: ["Garmin wasn't connected", "It looks like the Garmin step was cancelled. Your details are saved.", "Want to try again? Head back to the join page and go through it once more."],
+  expired: ["That link timed out", "The Garmin step took too long. Your details are saved.", "Head back to the join page and go through it once more."],
+  error: ["Something went wrong", "We couldn't finish connecting Garmin. Your details are saved.", "Try the join page again, or email kerrydasilva@icloud.com and we'll sort it out."]
+};
+var s = new URLSearchParams(location.search).get("status");
+var c = copy[s] || copy.pending;
+document.getElementById("title").textContent = c[0];
+document.getElementById("msg").textContent = c[1];
+var next = document.getElementById("next");
+next.textContent = c[2];
+if (s === "cancelled" || s === "expired" || s === "error") {
+  var a = document.createElement("a"); a.href = "join.html"; a.textContent = " Back to join";
+  next.appendChild(a);
+}
+</script>
+</body>
+</html>
