@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>STRIDES Pace Calculator</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
   .calc { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin: 24px 0 32px; }
@@ -16,7 +17,7 @@
     border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 0;
   }
   .calc input { width: 140px; font-variant-numeric: tabular-nums; }
-  .calc select:focus-visible, .calc input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .calc select:focus-visible, .calc input:focus-visible { outline: 3px solid var(--lavender); outline-offset: 2px; }
   .err { color: #b3261e; font-weight: 600; min-height: 1.6em; margin: -16px 0 16px; }
   .table-wrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
@@ -32,7 +33,7 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="mark" href="index.html">STRIDES</a>
+    <a class="mark" href="index.html"><img src="img/s-mark-120.png" alt="">STRIDES</a>
     <nav aria-label="Main">
       <a href="index.html#train">Train with us</a>
       <a href="index.html#watch">On your watch</a>
@@ -76,7 +77,7 @@
 
   <footer>
     <span>© 2026 STRIDES · Toronto, Ontario</span>
-    <a href="privacy.html">Privacy policy</a>
+    <span class="links"><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="coach.html">Coach login</a></span>
   </footer>
 </div>
 
