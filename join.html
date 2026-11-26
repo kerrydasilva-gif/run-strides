@@ -44,9 +44,6 @@
     <form class="form" id="join" novalidate>
       <label for="name">Name<input id="name" type="text" autocomplete="name" required></label>
       <label for="email">Email<input id="email" type="email" autocomplete="email" required></label>
-      <label for="group">Group
-        <select id="group"><option>Wednesday Track</option></select>
-      </label>
       <label class="trap" aria-hidden="true">Website<input id="website" type="text" tabindex="-1" autocomplete="off"></label>
       <label class="check" for="agree"><input id="agree" type="checkbox"><span>I've read the <a href="privacy.html">privacy policy</a> and I'm OK with STRIDES sending workouts to my Garmin account.</span></label>
       <p class="err" id="err" role="alert"></p>
@@ -72,7 +69,6 @@ document.getElementById("join").addEventListener("submit", async function (e) {
       body: JSON.stringify({
         name: document.getElementById("name").value,
         email: document.getElementById("email").value,
-        group: document.getElementById("group").value,
         agree: document.getElementById("agree").checked,
         website: document.getElementById("website").value
       })

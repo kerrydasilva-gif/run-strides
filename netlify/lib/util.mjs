@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { getStore } from "@netlify/blobs";
 
-export const GROUPS = ["Wednesday Track"];
+export const GROUPS = ["All members"];
 
 export const members = () => getStore({ name: "members", consistency: "strong" });
 export const sessions = () => getStore({ name: "sessions", consistency: "strong" });

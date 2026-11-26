@@ -34,7 +34,7 @@ export default async (req) => {
     date: /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : "",
     time: /^\d{2}:\d{2}$/.test(b.time || "") ? b.time : "",
     loc: clean(b.loc, 80),
-    group: GROUPS.includes(b.group) ? b.group : GROUPS[0],
+    group: GROUPS[0],
     notes: clean(b.notes, 300),
     items: (Array.isArray(b.items) ? b.items : []).slice(0, 40).map((it) =>
       it && it.kind === "repeat"

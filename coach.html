@@ -144,7 +144,6 @@ input, select { border: 2px solid var(--ink); background: var(--card); padding: 
           <label for="m-date">Date<input id="m-date" type="date"></label>
           <label for="m-time">Start<input id="m-time" type="time"></label>
           <label for="m-loc">Location<input id="m-loc" type="text" maxlength="80"></label>
-          <label for="m-group">Group<select id="m-group"></select></label>
           <label class="notes-field" for="m-notes">Notes for the watch<input id="m-notes" type="text" maxlength="300" placeholder="e.g. Relaxed form, full cadence control."></label>
         </div>
 
@@ -208,7 +207,7 @@ var RECOVERIES = ["Jog", "Float", "Walk"];
 var TYPES = { warmup: "Warm-up", interval: "Rep", stride: "Stride", recovery: "Recovery", rest: "Rest", cooldown: "Cool-down" };
 var $ = function (id) { return document.getElementById(id); };
 
-var data = { members: [], sessions: [], groups: ["Wednesday Track"], garminReady: false };
+var data = { members: [], sessions: [], groups: ["All members"], garminReady: false };
 var state = null, watchIndex = 0, dirty = false;
 
 function rpeOf(e) { for (var i = 0; i < EFFORTS.length; i++) if (EFFORTS[i][0] === e) return EFFORTS[i][1]; return ""; }
@@ -244,8 +243,6 @@ async function api(path, opts) {
 async function load(selectId) {
   data = await api("/api/coach/data");
   $("login").hidden = true; $("app").hidden = false;
-  var g = $("m-group"); g.textContent = "";
-  data.groups.forEach(function (x) { g.appendChild(opt(x, x, false)); });
   var pick = selectId ? data.sessions.find(function (s) { return s.id === selectId; }) : data.sessions[0];
   openSession(pick ? JSON.parse(JSON.stringify(pick)) : blankSession());
   renderMembers();
@@ -390,12 +387,12 @@ function renderSummary() {
   $("totals").textContent = "Total ≈ " + fmtDist(m) + (extra ? " plus timed and lap steps" : "") + " · " + flat.length + " steps on the watch";
   $("title-out").textContent = state.name || "Untitled session";
 
-  var inGroup = data.members.filter(function (x) { return x.group === state.group; });
+  var inGroup = data.members;
   var connected = inGroup.filter(function (x) { return x.garminConnected; }).length;
   $("send").disabled = !data.garminReady || !connected;
   $("send-note").textContent = !data.garminReady
     ? "Sending turns on once Garmin approves STRIDES."
-    : connected + " of " + inGroup.length + " " + state.group + " members have Garmin connected.";
+    : connected + " of " + inGroup.length + " members have Garmin connected.";
   var last = (state.sends || [])[0];
   $("sendlog").textContent = last ? "Last sent " + new Date(last.at).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" }) + ": " +
     last.sent.length + " delivered" + (last.failed.length ? ", failed for " + last.failed.join(", ") : "") +
@@ -416,7 +413,7 @@ function renderMembers() {
     var pill = document.createElement("span"); pill.className = "pill " + (m.garminConnected ? "ok" : "no"); pill.textContent = m.garminConnected ? "Garmin" : "No Garmin";
     who.appendChild(pill);
     var sub = document.createElement("div"); sub.className = "sub";
-    sub.textContent = m.email + " · " + m.group + " · joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    sub.textContent = m.email + " · joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
     var del = iconBtn("✕", "Remove " + m.name, function () {
       if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Sure?"; del.style.width = "auto"; return; }
       api("/api/coach/member?id=" + encodeURIComponent(m.id), { method: "DELETE" }).then(function () { return load(state.id); })
@@ -429,7 +426,7 @@ function renderMembers() {
 
 function openSession(s) {
   state = s; watchIndex = 0; dirty = false;
-  [["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-group", "group"], ["m-notes", "notes"]].forEach(function (p) { $(p[0]).value = state[p[1]] || ""; });
+  [["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-notes", "notes"]].forEach(function (p) { $(p[0]).value = state[p[1]] || ""; });
   $("save-status").textContent = state.id ? "Saved" : "Not saved yet";
   renderPicker(); renderBuilder(); renderPreview(); renderSummary();
 }
@@ -448,7 +445,7 @@ async function save() {
 }
 
 /* ---------- wiring ---------- */
-[["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-group", "group"], ["m-notes", "notes"]].forEach(function (p) {
+[["m-name", "name"], ["m-date", "date"], ["m-time", "time"], ["m-loc", "loc"], ["m-notes", "notes"]].forEach(function (p) {
   $(p[0]).addEventListener("input", function () { state[p[1]] = $(p[0]).value; changed(false); });
 });
 document.querySelectorAll("[data-add]").forEach(function (b) {

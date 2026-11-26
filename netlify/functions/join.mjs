@@ -9,7 +9,7 @@ export default async (req) => {
 
   const name = clean(body.name, 80);
   const email = clean(body.email, 120).toLowerCase();
-  const group = GROUPS.includes(body.group) ? body.group : GROUPS[0];
+  const group = GROUPS[0];
   if (!name) return json({ error: "Please add your name." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Please add a valid email address." }, 400);
   if (body.agree !== true) return json({ error: "Please agree to the privacy policy to join." }, 400);

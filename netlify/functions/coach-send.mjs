@@ -14,7 +14,7 @@ export default async (req) => {
 
   const mStore = members();
   const save = (m) => mStore.setJSON(m.id, m);
-  const targets = (await listAll(mStore)).filter((m) => m.group === session.group);
+  const targets = await listAll(mStore);
   const result = { at: new Date().toISOString(), sent: [], failed: [], notConnected: [] };
 
   for (const m of targets) {
