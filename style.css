@@ -9,12 +9,13 @@
   --lavender: #c3a7fd;      /* logo lavender: fills, buttons, marks */
   --lavender-soft: #f3edff;
   --lavender-ink: #5b3fb5;  /* lavender dark enough for text on white */
-  --display: "Exo 2", "Arial Black", Arial, sans-serif;
+  --display: "Saira", "Arial Black", Arial, sans-serif;
   --body: "Montserrat", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 
 * { box-sizing: border-box; }
+.mark, .hero h1, .lane h2, .policy h1, .watch-steps b { font-stretch: 125%; }
 html, body { margin: 0; }
 body {
   background: var(--paper);
