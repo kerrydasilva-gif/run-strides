@@ -16,6 +16,7 @@
   <header class="top">
     <a class="mark" href="index.html"><img src="img/s-mark-120.png" alt="">STRIDES</a>
     <nav aria-label="Main">
+      <a href="#calendar">Calendar</a>
       <a href="#train">Train with us</a>
       <a href="#watch">On your watch</a>
       <a href="pace.html">Pace calculator</a>
@@ -30,6 +31,14 @@
       <div class="session" aria-label="Next session">
         <span>Wednesdays</span><span>6:30 PM</span><span>Central Tech track</span>
       </div>
+    </section>
+
+    <section class="lane" id="calendar">
+      <span class="tag">Training calendar</span>
+      <h2>What's coming up</h2>
+      <ol class="cal" id="cal" aria-live="polite">
+        <li class="cal-empty">Loading the next sessions…</li>
+      </ol>
     </section>
 
     <section class="lane" id="train">
@@ -77,5 +86,32 @@
     <span class="links"><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="coach.html">Coach login</a></span>
   </footer>
 </div>
+<script>
+(function () {
+  var list = document.getElementById("cal");
+  function empty(msg) { list.textContent = ""; var li = document.createElement("li"); li.className = "cal-empty"; li.textContent = msg; list.appendChild(li); }
+  function time12(t) { if (!t) return ""; var p = t.split(":"), h = Number(p[0]); return ((h + 11) % 12 + 1) + ":" + p[1] + (h < 12 ? " AM" : " PM"); }
+  fetch("/api/sessions").then(function (r) { return r.json(); }).then(function (d) {
+    var s = (d && d.sessions) || [];
+    if (!s.length) { empty("The next session gets posted soon. We train Wednesdays at 6:30 PM at Central Tech."); return; }
+    list.textContent = "";
+    s.forEach(function (x, i) {
+      var dt = new Date(x.date + "T12:00:00");
+      var li = document.createElement("li"); li.className = "cal-item" + (i === 0 ? " next" : "");
+      var day = document.createElement("div"); day.className = "cal-day";
+      var dow = document.createElement("span"); dow.textContent = dt.toLocaleDateString("en-CA", { weekday: "short" });
+      var num = document.createElement("b"); num.textContent = dt.getDate();
+      var mon = document.createElement("span"); mon.textContent = dt.toLocaleDateString("en-CA", { month: "short" });
+      day.appendChild(dow); day.appendChild(num); day.appendChild(mon);
+      var info = document.createElement("div");
+      if (i === 0) { var tag = document.createElement("span"); tag.className = "cal-next"; tag.textContent = "Next up"; info.appendChild(tag); }
+      var name = document.createElement("h3"); name.textContent = x.name;
+      var meta = document.createElement("p"); meta.textContent = [time12(x.time), x.loc].filter(Boolean).join(" · ");
+      info.appendChild(name); info.appendChild(meta);
+      li.appendChild(day); li.appendChild(info); list.appendChild(li);
+    });
+  }).catch(function () { empty("We train Wednesdays at 6:30 PM at Central Tech."); });
+})();
+</script>
 </body>
 </html>

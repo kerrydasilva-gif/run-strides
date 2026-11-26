@@ -116,6 +116,17 @@ section.band a { color: #fff; }
 section.band .cta { color: var(--ink); }
 section.band .cta:hover { color: #fff; }
 
+/* Training calendar */
+.cal { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; max-width: 40em; }
+.cal-item { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); }
+.cal-item.next { border: 2px solid var(--ink); background: var(--lavender-soft); }
+.cal-day { display: grid; justify-items: center; line-height: 1.1; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.cal-day b { font-family: var(--display); font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 30px; color: var(--ink); letter-spacing: 0; }
+.cal-item h3 { font-family: var(--display); font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 20px; line-height: 1.1; margin: 0 0 4px; }
+.cal-item p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.cal-next { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; background: var(--lavender); color: var(--ink); padding: 2px 8px; margin-bottom: 6px; }
+.cal-empty { color: var(--ink-soft); }
+
 /* Footer */
 footer {
   border-top: 2px solid var(--ink);
