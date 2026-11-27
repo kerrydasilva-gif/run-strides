@@ -188,7 +188,7 @@ input, select { border: 2px solid var(--ink); background: var(--card); padding: 
           <h2>Send</h2>
           <p class="summary" id="summary"></p>
           <div class="totals" id="totals"></div>
-          <button class="btn primary" type="button" id="send">Send to Garmin</button>
+          <button class="btn primary" type="button" id="send">Send to watches</button>
           <p class="note" id="send-note"></p>
           <p class="sendlog" id="sendlog"></p>
         </section>
@@ -491,7 +491,7 @@ $("send").addEventListener("click", async function () {
     if (i >= 0) data.sessions[i].sends = state.sends;
     renderSummary();
   } catch (e) { $("sendlog").textContent = e.message; }
-  b.textContent = "Send to Garmin"; renderSummary();
+  b.textContent = "Send to watches"; renderSummary();
 });
 async function login() {
   $("login-err").textContent = "";
