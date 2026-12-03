@@ -18,13 +18,20 @@
       <a href="index.html#calendar">Calendar</a>
       <a href="index.html#train">Train with us</a>
       <a href="pace.html">Pace calculator</a>
-      <a class="nav-join" href="join.html">Join</a>
+      <a class="nav-join" href="join.html">Connect watch</a>
     </nav>
   </header>
   <main class="policy">
     <h1 id="title">You're in</h1>
     <p id="msg" style="max-width:34em;font-size:19px"></p>
     <p id="next" style="max-width:34em;color:var(--ink-soft)"></p>
+    <form id="nameform" hidden style="display:grid;gap:10px;max-width:24em;margin-top:28px">
+      <label for="fname" style="font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">Your first name (optional)</label>
+      <input id="fname" type="text" autocomplete="given-name" maxlength="60" style="font:inherit;font-size:17px;padding:12px;border:2px solid var(--ink);border-radius:0">
+      <p style="margin:0;font-size:14px;color:var(--ink-soft)">So the coaches know who's who on the track.</p>
+      <button class="cta" type="submit" style="justify-self:start;cursor:pointer">Save name</button>
+      <p id="nameerr" role="status" style="margin:0;font-weight:600"></p>
+    </form>
   </main>
   <footer>
     <span>© 2026 STRIDES · Toronto, Ontario</span>
@@ -34,6 +41,7 @@
 <script>
 var copy = {
   connected: ["You're in", "Your watch is connected. Each STRIDES session will show up on your watch app's calendar and sync to your watch.", "On the day, open the workout on your watch and press start. See you at the track."],
+  "garmin-soon": ["Garmin is coming soon", "We're waiting on Garmin to switch on STRIDES connections. COROS works now.", "Check back soon, or come run with us Wednesdays at 6:30 PM at Central Tech."],
   listed: ["You're in", "We've saved your spot. You'll see each session on the training calendar on our homepage.", "Come out Wednesdays at 6:30 PM at Central Tech."],
   pending: ["You're on the list", "We've saved your spot. Garmin connections aren't switched on yet, so we'll email you when they are.", "In the meantime, come out Wednesdays at 6:30 PM at Central Tech."],
   cancelled: ["Your watch wasn't connected", "It looks like the watch sign-in was cancelled. Your details are saved.", "Want to try again? Head back to the join page and go through it once more."],
@@ -49,8 +57,25 @@ document.getElementById("msg").textContent = c[1];
 var next = document.getElementById("next");
 next.textContent = c[2];
 if (s === "cancelled" || s === "expired" || s === "error") {
-  var a = document.createElement("a"); a.href = "join.html"; a.textContent = " Back to join";
+  var a = document.createElement("a"); a.href = "join.html"; a.textContent = " Try again";
   next.appendChild(a);
+}
+var qs = new URLSearchParams(location.search);
+if (s === "connected" && qs.get("m") && qs.get("t")) {
+  var f = document.getElementById("nameform"); f.hidden = false;
+  f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var out = document.getElementById("nameerr");
+    out.textContent = "Saving…";
+    try {
+      var r = await fetch("/api/member-name", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ m: qs.get("m"), t: qs.get("t"), name: document.getElementById("fname").value }) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.error || "Couldn't save that. Try again.");
+      out.textContent = "Saved. See you at the track.";
+      f.querySelector("button").disabled = true;
+    } catch (x) { out.textContent = x.message; }
+  });
 }
 </script>
 </body>

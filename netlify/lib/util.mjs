@@ -56,6 +56,17 @@ function sign(value) {
   return crypto.createHmac("sha256", secret()).update(value).digest("base64url");
 }
 
+/* Short proof that a browser just connected this member, so it can add a first name. */
+export function memberToken(id) {
+  return sign("member:" + id).slice(0, 24);
+}
+export function memberTokenOk(id, token) {
+  let expected;
+  try { expected = memberToken(String(id || "")); } catch { return false; }
+  const t = String(token || "");
+  return t.length === expected.length && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(expected));
+}
+
 export function passwordMatches(given) {
   const real = process.env.COACH_PASSWORD;
   if (!real) return false;
@@ -92,7 +103,7 @@ export function notCoach() {
 /* Members as the coach page sees them: never includes Garmin tokens. */
 export function publicMember(m) {
   return {
-    id: m.id, name: m.name, email: m.email, group: m.group, createdAt: m.createdAt,
+    id: m.id, name: m.name || "", email: m.email || "", group: m.group, createdAt: m.createdAt,
     garminConnected: Boolean(m.garmin && m.garmin.refreshToken),
     garminConnectedAt: m.garmin ? m.garmin.connectedAt : null,
     corosConnected: Boolean(m.coros && m.coros.accessToken),

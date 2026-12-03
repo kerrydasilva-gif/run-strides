@@ -410,17 +410,17 @@ function renderPicker() {
 function renderMembers() {
   var box = $("members"); box.textContent = "";
   $("members-h").textContent = "Members (" + data.members.length + ")";
-  if (!data.members.length) { var p = document.createElement("p"); p.className = "note"; p.textContent = "No one has joined yet. Share runstrides.ca/join.html"; box.appendChild(p); return; }
+  if (!data.members.length) { var p = document.createElement("p"); p.className = "note"; p.textContent = "No one has connected yet. Share runstrides.ca/join.html"; box.appendChild(p); return; }
   data.members.forEach(function (m) {
     var row = document.createElement("div"); row.className = "member";
-    var who = document.createElement("div"); who.className = "who"; who.textContent = m.name;
+    var who = document.createElement("div"); who.className = "who"; who.textContent = m.name || ((m.watch === "garmin" ? "Garmin" : "COROS") + " runner (no name)");
     var tags = [];
     if (m.corosConnected) tags.push(["ok", "COROS"]);
     if (m.garminConnected) tags.push(["ok", "Garmin"]);
     if (!tags.length) tags.push(["no", m.watch === "none" ? "No watch" : "Not connected"]);
     tags.forEach(function (t) { var pill = document.createElement("span"); pill.className = "pill " + t[0]; pill.textContent = t[1]; who.appendChild(pill); });
     var sub = document.createElement("div"); sub.className = "sub";
-    sub.textContent = m.email + " · joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
+    sub.textContent = (m.email ? m.email + " · " : "") + "joined " + new Date(m.createdAt).toLocaleDateString("en-CA", { month: "short", day: "numeric" });
     var del = iconBtn("✕", "Remove " + m.name, function () {
       if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Sure?"; del.style.width = "auto"; return; }
       api("/api/coach/member?id=" + encodeURIComponent(m.id), { method: "DELETE" }).then(function () { return load(state.id); })

@@ -1,4 +1,4 @@
-import { members, oauthStates, redirect, siteUrl } from "../lib/util.mjs";
+import { members, oauthStates, redirect, siteUrl, memberToken } from "../lib/util.mjs";
 import { corosExchange } from "../lib/coros.mjs";
 
 export default async (req) => {
@@ -13,14 +13,15 @@ export default async (req) => {
   if (!saved || saved.provider !== "coros" || Date.now() - saved.createdAt > 30 * 60 * 1000) return redirect("/joined.html?status=expired");
 
   const store = members();
-  const member = await store.get(saved.memberId, { type: "json" });
+  const member = (await store.get(saved.memberId, { type: "json" })) || saved.member;
   if (!member) return redirect("/joined.html?status=error");
+  delete member.pending;
 
   try {
     const tokens = await corosExchange({ code, verifier: saved.verifier, redirectUri: `${siteUrl(req)}/api/coros/callback` });
     member.coros = { ...tokens, connectedAt: new Date().toISOString() };
     await store.setJSON(member.id, member);
-    return redirect("/joined.html?status=connected&watch=coros");
+    return redirect(`/joined.html?status=connected&watch=coros&m=${member.id}&t=${memberToken(member.id)}`);
   } catch (e) {
     console.error("COROS connect failed:", e.message);
     return redirect("/joined.html?status=error");
